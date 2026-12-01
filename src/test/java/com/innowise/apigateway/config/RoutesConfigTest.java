@@ -15,12 +15,14 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 @SpringBootTest(properties = {
         "spring.security.oauth2.resourceserver.jwt.jwk-set-uri=http://localhost:8082/.well-known/jwks.json",
         "app.services.auth-uri=http://localhost:8082",
         "app.services.user-uri=http://localhost:8081",
-        "app.services.order-uri=http://localhost:8080"
+        "app.services.order-uri=http://localhost:8080",
+        "app.services.payment-uri=http://localhost:8083"
 })
 class RoutesConfigTest {
 
@@ -38,7 +40,7 @@ class RoutesConfigTest {
                         Function.identity()
                 ));
 
-        assertEquals(3, routes.size());
+        assertEquals(4, routes.size());
 
         assertEquals(
                 URI.create("http://localhost:8082"),
@@ -54,6 +56,11 @@ class RoutesConfigTest {
                 URI.create("http://localhost:8080"),
                 routes.get("order-service").getUri()
         );
+
+        assertEquals(
+                URI.create("http://localhost:8083"),
+                routes.get("payment-service").getUri()
+        );
     }
 
     @Test
@@ -61,13 +68,12 @@ class RoutesConfigTest {
         Route authRoute = getRoute("auth-service");
 
         StepVerifier.create(
-                        authRoute.getPredicate().apply(
-                                MockServerWebExchange.from(
-                                        MockServerHttpRequest.get("/api/auth/login").build()
-                                )
+                authRoute.getPredicate().apply(
+                        MockServerWebExchange.from(
+                                MockServerHttpRequest.get("/api/auth/login").build()
                         )
-                ).expectNext(true)
-                .verifyComplete();
+                )
+        ).expectNext(true).verifyComplete();
     }
 
     @Test
@@ -75,22 +81,20 @@ class RoutesConfigTest {
         Route userRoute = getRoute("user-service");
 
         StepVerifier.create(
-                        userRoute.getPredicate().apply(
-                                MockServerWebExchange.from(
-                                        MockServerHttpRequest.get("/api/users/me").build()
-                                )
+                userRoute.getPredicate().apply(
+                        MockServerWebExchange.from(
+                                MockServerHttpRequest.get("/api/users/me").build()
                         )
-                ).expectNext(true)
-                .verifyComplete();
+                )
+        ).expectNext(true).verifyComplete();
 
         StepVerifier.create(
-                        userRoute.getPredicate().apply(
-                                MockServerWebExchange.from(
-                                        MockServerHttpRequest.get("/api/cards").build()
-                                )
+                userRoute.getPredicate().apply(
+                        MockServerWebExchange.from(
+                                MockServerHttpRequest.get("/api/cards").build()
                         )
-                ).expectNext(true)
-                .verifyComplete();
+                )
+        ).expectNext(true).verifyComplete();
     }
 
     @Test
@@ -114,9 +118,33 @@ class RoutesConfigTest {
         ).expectNext(true).verifyComplete();
     }
 
+    @Test
+    void shouldRoutePaymentRequestsToPaymentService() {
+        Route paymentRoute = getRoute("payment-service");
+
+        StepVerifier.create(
+                paymentRoute.getPredicate().apply(
+                        MockServerWebExchange.from(
+                                MockServerHttpRequest.get("/api/payments").build()
+                        )
+                )
+        ).expectNext(true).verifyComplete();
+
+        StepVerifier.create(
+                paymentRoute.getPredicate().apply(
+                        MockServerWebExchange.from(
+                                MockServerHttpRequest.get("/api/payments/123").build()
+                        )
+                )
+        ).expectNext(true).verifyComplete();
+    }
+
     private Route getRoute(String routeId) {
-        return routeLocator.getRoutes()
-                .filter(route -> route.getId().equals(routeId))
+        Route route = routeLocator.getRoutes()
+                .filter(r -> r.getId().equals(routeId))
                 .blockFirst();
+
+        assertNotNull(route, "Route not found: " + routeId);
+        return route;
     }
 }
