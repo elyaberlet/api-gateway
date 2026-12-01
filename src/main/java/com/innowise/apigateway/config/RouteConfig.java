@@ -1,12 +1,12 @@
 package com.innowise.apigateway.config;
 
-import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.cloud.gateway.filter.ratelimit.KeyResolver;
 import org.springframework.cloud.gateway.filter.ratelimit.RedisRateLimiter;
 import org.springframework.cloud.gateway.route.RouteLocator;
 import org.springframework.cloud.gateway.route.builder.RouteLocatorBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 
 @Configuration
 @EnableConfigurationProperties(ServicesProperties.class)
@@ -38,6 +38,7 @@ public class RouteConfig {
                         ))
                         .uri(servicesProperties.userUri())
                 )
+
                 .route("order-service", route -> route
                         .path("/api/orders/**", "/api/items/**")
                         .filters(f -> f.requestRateLimiter(config -> config
@@ -45,6 +46,15 @@ public class RouteConfig {
                                 .setKeyResolver(userKeyResolver)
                         ))
                         .uri(servicesProperties.orderUri())
+                )
+
+                .route("payment-service", route -> route
+                        .path("/api/payments", "/api/payments/**")
+                        .filters(f -> f.requestRateLimiter(config -> config
+                                .setRateLimiter(redisRateLimiter)
+                                .setKeyResolver(userKeyResolver)
+                        ))
+                        .uri(servicesProperties.paymentUri())
                 )
 
                 .build();

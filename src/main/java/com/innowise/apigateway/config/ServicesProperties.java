@@ -6,6 +6,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public record ServicesProperties(
         String authUri,
         String userUri,
-        String orderUri
+        String orderUri,
+        String paymentUri
 ) {
 }
