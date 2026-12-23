@@ -4,7 +4,6 @@ import com.innowise.apigateway.security.JsonAuthenticationEntryPoint;
 import com.innowise.apigateway.security.PublicPath;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
 import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
@@ -33,7 +32,6 @@ public class SecurityConfig {
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .authorizeExchange(exchanges -> exchanges
                         .pathMatchers(
-                                HttpMethod.GET,
                                 "/actuator/health",
                                 "/actuator/health/**"
                         ).permitAll()
