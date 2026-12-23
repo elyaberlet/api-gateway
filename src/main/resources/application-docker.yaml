@@ -1,0 +1,22 @@
+spring:
+  data:
+    redis:
+      host: ${REDIS_HOST:redis}
+      port: ${REDIS_PORT:6379}
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${AUTH_JWKS_URI}
+
+app:
+  services:
+    auth-uri: ${AUTH_SERVICE_URI}
+    user-uri: ${USER_SERVICE_URI}
+    order-uri: ${ORDER_SERVICE_URI}
+    payment-uri: ${PAYMENT_SERVICE_URI:http://payment-service:8083}
+
+  rate-limit:
+    replenish-rate: ${RATE_LIMIT_REPLENISH_RATE:10}
+    burst-capacity: ${RATE_LIMIT_BURST_CAPACITY:20}
